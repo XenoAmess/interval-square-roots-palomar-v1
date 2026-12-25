@@ -656,3 +656,10 @@ theorem example_trace :
     (cut h 0 5).reverse = [false,true,false,true,true] := by sorry
 theorem example_column (t : Nat) : ((pairs 3 0 (fun k => decide (0 < k))).map (fun z => shifted (deg z + 1) (baseSum z) t)) = [1, t, if 0 < t then 1 else 0, t-1] := by sorry
 end Roots
+
+namespace Roots
+/-- The composition statement in the first paragraph of the introduction. -/
+theorem Path.comp {N : Nat} {f g : Map} (p : Path N f) (q : Path N g) :
+    Path N (f ∘ g) := by sorry
+
+end Roots

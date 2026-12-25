@@ -4232,3 +4232,16 @@ theorem example_column (t : Nat) :
   simp only [shifted, one_box, two_boxes, List.cons.injEq, and_true]
   split <;> split <;> split <;> split <;> omega
 end Roots
+
+namespace Roots
+/-- The composition statement in the first paragraph of the introduction. -/
+theorem Path.comp {N : Nat} {f g : Map} (p : Path N f) (q : Path N g) :
+    Path N (f ∘ g) := by
+  refine ⟨fun i => p.bound _, fun i => ?_, fun i h => ?_⟩
+  · have hs := q.step i
+    have := p.diff hs.1
+    simp only [Function.comp_apply]
+    omega
+  · simp only [Function.comp_apply, q.stop i h]
+
+end Roots

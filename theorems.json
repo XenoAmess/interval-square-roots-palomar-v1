@@ -1684,5 +1684,11 @@
     "source_line": 59,
     "Challenge": 657,
     "Solution": 4224
+  },
+  "Roots.Path.comp": {
+    "source": "Closure.lean",
+    "source_line": 6,
+    "Solution": 4238,
+    "Challenge": 662
   }
 }

@@ -282,7 +282,8 @@
     "Roots.two_boxes",
     "Roots.example_margins",
     "Roots.example_trace",
-    "Roots.example_column"
+    "Roots.example_column",
+    "Roots.Path.comp"
   ],
   "definition_names": [],
   "permitted_axioms": [

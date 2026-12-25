@@ -25,7 +25,7 @@ sources:
     note: Version v1.0 of the preprint and the accompanying Lean development.
 status:
   scope: >-
-    All 281 named theorem declarations in the released Lean source. The
+    All 281 original theorem declarations plus general closure under composition. The
     concordance in RESULTS.md maps the results, including unnumbered claims,
     examples and the numerical table, to statements and proofs. Challenge
     imports only Std. The solution has no placeholders.
