@@ -316,9 +316,9 @@ theorem cost_false (w : List Bool) : cost (false :: w) = cost w + 1 := by
 theorem cost_true (w : List Bool) : cost (true :: w) = cost w + 2 := by
   simp [cost, ones]
   omega
-private theorem cost_zero_iff (w : List Bool) : cost w = 0 ↔ w = [] := by
+theorem cost_zero_iff (w : List Bool) : cost w = 0 ↔ w = [] := by
   cases w <;> simp [cost, ones]
-private theorem nodup_prepend (b : Bool) {ws : List (List Bool)} (h : ws.Nodup) :
+theorem nodup_prepend (b : Bool) {ws : List (List Bool)} (h : ws.Nodup) :
     (ws.map (b :: ·)).Nodup := by
   apply List.pairwise_map.mpr
   exact List.Pairwise.imp (fun hne e => hne (List.cons.inj e).2) h
@@ -354,7 +354,7 @@ theorem D_pos (n : Nat) : 0 < D n := by
   | case1 => decide
   | case2 => decide
   | case3 n ih₁ _ => rw [D]; omega
-private theorem D_step (n : Nat) : D n ≤ D (n+1) := by
+theorem D_step (n : Nat) : D n ≤ D (n+1) := by
   cases n with
   | zero => decide
   | succ n => exact Nat.le_add_right _ _
@@ -371,7 +371,7 @@ theorem D_lt {a b : Nat} (h : a < b) (hb : 2 ≤ b) : D a < D b := by
     rw [D.eq_3]
     have := D_pos n
     omega
-private theorem D_mul_strict (a b : Nat) :
+theorem D_mul_strict (a b : Nat) :
     D (a+1) * D (b+1) < D (a+1+(b+1)) := by
   induction b using D.induct with
   | case1 =>
@@ -426,7 +426,7 @@ theorem holes_le {xs : List Nat} (h : Valid xs) : holes xs ≤ xs.length / 2 := 
     have := ih h.2
     rw [holes, List.length_cons]
     split <;> omega
-private theorem first_flat (w : List Bool) :
+theorem first_flat (w : List Bool) :
     (∃ k, w = List.replicate k true) ∨
     (∃ k u, w = List.replicate k true ++ false :: u) := by
   induction w with
@@ -438,7 +438,7 @@ private theorem first_flat (w : List Bool) :
       rcases ih with ⟨k, rfl⟩ | ⟨k, u, rfl⟩
       · exact .inl ⟨k+1, List.replicate_succ.symm⟩
       · exact .inr ⟨k+1, u, by rw [List.replicate_succ, List.cons_append]⟩
-private theorem cost_initial (k : Nat) (w : List Bool) :
+theorem cost_initial (k : Nat) (w : List Bool) :
     cost (List.replicate k true ++ w) = 2*k + cost w := by
   induction k with
   | zero => simp
@@ -453,7 +453,7 @@ theorem spin_pure (k x : Nat) :
     rw [spin, List.replicate_succ, tick, Option.bind_some, ← List.replicate_succ',
       ← List.replicate_succ]
     exact ih
-private theorem spin_fails {k x : Nat} (h : k < x) (u : List Bool) :
+theorem spin_fails {k x : Nat} (h : k < x) (u : List Bool) :
     spin x (List.replicate k true ++ false :: u) = none := by
   induction k generalizing x u with
   | zero =>
@@ -467,7 +467,7 @@ private theorem spin_fails {k x : Nat} (h : k < x) (u : List Bool) :
       rw [List.replicate_succ, List.cons_append, spin, tick, Option.bind_some,
         List.append_assoc, List.cons_append]
       exact ih (by omega) _
-private theorem spin_at_cap {w : List Bool} {c : Nat} (hw : cost w = c) (hc : 0 < c)
+theorem spin_at_cap {w : List Bool} {c : Nat} (hw : cost w = c) (hc : 0 < c)
     (x : Nat) :
     spin x w = spin (min x (cap c)) w ∧
     (spin x w ≠ none → c%2 = 0 ∨ x < cap c) := by
@@ -512,7 +512,7 @@ theorem flat_charge {v u : List Bool} (h : tick false v = some u) :
     rw [← Option.some.inj h, cost_true]
     simp [cost, ones, List.count_append]
     omega
-private theorem scan_clip_valid (xs : List Nat) (w : List Bool) (hw : cost w = xs.length) :
+theorem scan_clip_valid (xs : List Nat) (w : List Bool) (hw : cost w = xs.length) :
     scan xs w = scan (clip xs) w ∧ (scan xs w = true → Valid xs) := by
   induction xs generalizing w with
   | nil => exact ⟨rfl, fun _ => trivial⟩
@@ -546,7 +546,7 @@ end Roots
 
 /- Roots.Differences -/
 namespace Roots
-private theorem diffs_move (k : Nat) {f g : Nat → Int} {m n : Nat}
+theorem diffs_move (k : Nat) {f g : Nat → Int} {m n : Nat}
     (e : ∀ i, f (m+i) = g (n+i)) : diffs k f m = diffs k g n := by
   induction k generalizing f g with
   | zero => exact e 0
@@ -555,13 +555,13 @@ private theorem diffs_move (k : Nat) {f g : Nat → Int} {m n : Nat}
     intro i
     unfold delta
     rw [Nat.add_assoc, Nat.add_assoc n, e (i+1), e i]
-private theorem diffs_zero (k n : Nat) : diffs k (fun _ => 0) n = 0 := by
+theorem diffs_zero (k n : Nat) : diffs k (fun _ => 0) n = 0 := by
   induction k with
   | zero => rfl
   | succ k ih =>
     have hz : delta (fun _ => 0) = fun _ => 0 := by funext i; rfl
     rw [diffs, hz, ih]
-private theorem diffs_add (k : Nat) (f g : Nat → Int) (n : Nat) :
+theorem diffs_add (k : Nat) (f g : Nat → Int) (n : Nat) :
     diffs k (fun i => f i + g i) n = diffs k f n + diffs k g n := by
   induction k generalizing f g with
   | zero => rfl
@@ -572,7 +572,7 @@ private theorem diffs_add (k : Nat) (f g : Nat → Int) (n : Nat) :
       omega
     rw [diffs, ha, ih]
     rfl
-private theorem ways_vanish (ways : Nat → Nat → Nat)
+theorem ways_vanish (ways : Nat → Nat → Nat)
     (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0)
     (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum)
     {h k n : Nat} (hh : h ≤ k) (hn : 0 < n) :
@@ -622,7 +622,7 @@ theorem poly_sum {α : Type} (xs : List α) (a : α → Nat → Nat) {d b : Nat}
     have ht := ih (fun i hi => p i (List.mem_cons_of_mem x hi)) n hn
     simp only [List.map_cons, List.sum_cons, Int.natCast_add]
     rw [diffs_add, hx, ht, Int.add_zero]
-private theorem ways_leading (ways : Nat → Nat → Nat)
+theorem ways_leading (ways : Nat → Nat → Nat)
     (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0)
     (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum)
     {h d : Nat} (hh : h ≤ d) (n : Nat) :
@@ -724,7 +724,7 @@ theorem Size.map {p : α → Prop} {q : β → Prop} {k : Nat}
     exact fun {x y} hx hy ne eq => ne (inj x y ((mem x).mp hx) ((mem y).mp hy) eq)
   · intro y
     simp only [List.mem_map, iff y, mem]
-private theorem length_rows (xs : List α) (ys : List β) :
+theorem length_rows (xs : List α) (ys : List β) :
     (xs.flatMap (fun x => ys.map (Prod.mk x))).length = xs.length * ys.length := by
   induction xs with
   | nil => simp
@@ -750,7 +750,7 @@ theorem Size.prod {p : α → Prop} {q : β → Prop} {s t : Nat}
       exact fun h => ne (congrArg Prod.fst h)
   · rintro ⟨x, y⟩
     simp [List.mem_flatMap, mx, my]
-private theorem length_incl {xs ys : List α} (nd : xs.Nodup)
+theorem length_incl {xs ys : List α} (nd : xs.Nodup)
     (h : ∀ x, x ∈ xs → x ∈ ys) : xs.length ≤ ys.length := by
   induction xs generalizing ys with
   | nil => simp
@@ -883,7 +883,7 @@ theorem ways_zero (t : Nat) : ways 0 t = if t = 0 then 1 else 0 := by
 theorem ways_succ (h t : Nat) :
     ways (h+1) t = ((List.range (t+1)).map (ways h)).sum := by
   rw [ways]
-private theorem clipped_length (xs : List Nat) : (clip xs).length = xs.length := by
+theorem clipped_length (xs : List Nat) : (clip xs).length = xs.length := by
   induction xs with
   | nil => rfl
   | cons x xs ih => simp only [clip, List.length_cons, ih]
@@ -902,7 +902,7 @@ theorem clip_cons_iff {x y : Nat} {p xs : List Nat} :
   · rintro ⟨h, rfl⟩
     rw [clipped_length] at h
     exact ⟨h, rfl⟩
-private theorem excess_fibre (p : List Nat) (hp : clip p = p) (n : Nat) :
+theorem excess_fibre (p : List Nat) (hp : clip p = p) (n : Nat) :
     Size (fun xs : List Nat => clip xs = p ∧ xs.sum = p.sum + n) (ways (holes p) n) := by
   induction p generalizing n with
   | nil =>
@@ -982,7 +982,7 @@ end Roots
 
 /- Roots.Layers -/
 namespace Roots
-private theorem grow_layer {m x : Nat} {f : Map} (p : Side m f) :
+theorem grow_layer {m x : Nat} {f : Map} (p : Side m f) :
     Side (m+1+x) (grow m x f) := by
   obtain ⟨h, h0, lt⟩ := p
   refine ⟨⟨fun i => ?_, fun i => ?_, fun i hi => ?_⟩, ?_, fun i hi => ?_⟩
@@ -1019,15 +1019,15 @@ theorem layer_runs (xs : List Nat) : layer xs.length xs.sum (fromRuns xs) := by
     unfold grow
     rw [Nat.min_eq_right (show xs.length+xs.sum ≤ xs.length+xs.sum+1+x by omega), ih.2]
     omega
-private theorem grow_flat (m x : Nat) (f : Map) :
+theorem grow_flat (m x : Nat) (f : Map) :
     grow m x f m = grow m x f (m+1) := by
   simp [grow]
-private theorem grow_rise {m x i : Nat} (f : Map) (hl : m < i) (hr : i < m+1+x) :
+theorem grow_rise {m x i : Nat} (f : Map) (hl : m < i) (hr : i < m+1+x) :
     grow m x f i < grow m x f (i+1) := by
   unfold grow
   rw [Nat.min_eq_right (show m ≤ i by omega), Nat.min_eq_right (show m ≤ i+1 by omega)]
   omega
-private theorem grow_inj {m n x y : Nat} {f g : Map}
+theorem grow_inj {m n x y : Nat} {f g : Map}
     (hf : Side m f) (hg : Side n g) (hl : m+1+x = n+1+y)
     (he : grow m x f = grow n y g) : m = n ∧ x = y ∧ f = g := by
   have mn : m = n := by
@@ -1062,7 +1062,7 @@ theorem runs_inj {xs ys : List Nat} (hl : xs.length = ys.length)
       simp only [fromRuns] at he
       obtain ⟨_, eq, ht⟩ := grow_inj (layer_runs xs).1 (layer_runs ys).1 (by omega) he
       rw [eq, ih (by omega) (by omega) ht]
-private theorem last_flat {n : Nat} {g : Map} (hg : Side n g) (k : Nat) (hk : 0 < k) :
+theorem last_flat {n : Nat} {g : Map} (hg : Side n g) (k : Nat) (hk : 0 < k) :
     ∃ i, i < k ∧ g i = g (i+1) ∧ g k + i + 1 = g i + k := by
   induction k with
   | zero => omega
@@ -1075,7 +1075,7 @@ private theorem last_flat {n : Nat} {g : Map} (hg : Side n g) (k : Nat) (hk : 0 
       omega
     obtain ⟨i, hi, hf, he⟩ := ih hp
     exact ⟨i, by omega, hf, by omega⟩
-private theorem trunc_side {n : Nat} {g : Map} (h : Side n g) (m : Nat) :
+theorem trunc_side {n : Nat} {g : Map} (h : Side n g) (m : Nat) :
     Side m (fun i => g (min i m)) := by
   refine ⟨⟨fun i => ?_, fun i => ?_, fun i hi => ?_⟩, ?_, fun i hi => ?_⟩
   · have := h.1.diff (i := 0) (j := min i m) (by omega)
@@ -1130,13 +1130,13 @@ theorem runs_onto {c t : Nat} {g : Map} (h : layer c t g) :
         omega
       · have hh : g i = g n := h.1.1.stop i (show n ≤ i by omega)
         omega
-private theorem tick_accept (f : Map) (n : Nat) (w : List Bool) :
+theorem tick_accept (f : Map) (n : Nat) (w : List Bool) :
     accept f (n+1) w = (tick (edge f n) w).elim false (accept f n) := by
   match w with
   | [] => rfl
   | false :: w => cases h : edge f n <;> simp [accept, h, tick]
   | true :: w => rfl
-private theorem accept_prefix (f : Map) (m x n : Nat) (hn : n ≤ m) :
+theorem accept_prefix (f : Map) (m x n : Nat) (hn : n ≤ m) :
     accept (grow m x f) n = accept f n := by
   induction n with
   | zero => rfl
@@ -1146,7 +1146,7 @@ private theorem accept_prefix (f : Map) (m x n : Nat) (hn : n ≤ m) :
         show n - (m+1) = 0 by omega, show n+1 - (m+1) = 0 by omega]
     funext w
     rw [tick_accept, eq, ih (by omega), tick_accept]
-private theorem accept_grow (f : Map) (m x n : Nat) (hn : n ≤ x) (w : List Bool) :
+theorem accept_grow (f : Map) (m x n : Nat) (hn : n ≤ x) (w : List Bool) :
     accept (grow m x f) (m+1+n) w =
     ((spin n w).bind (tick false)).elim false (accept f m) := by
   induction n generalizing w with
@@ -1299,7 +1299,7 @@ theorem join_inj (h : l+r ≤ N) (hu : Side l u) (hv : Side r v)
     rw [join_right h _ hv.2.1 (by omega), join_right h _ hv'.2.1 (by omega),
         Nat.add_sub_cancel_left] at eq
     omega
-private theorem firstHit (P : Nat → Prop) (n : Nat) (hn : P n) :
+theorem firstHit (P : Nat → Prop) (n : Nat) (hn : P n) :
     ∃ i, P i ∧ ∀ j, j < i → ¬P j := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
@@ -1307,7 +1307,7 @@ private theorem firstHit (P : Nat → Prop) (n : Nat) (hn : P n) :
     · obtain ⟨i, hi, pi⟩ := h
       exact ih i hi pi
     · exact ⟨n, hn, fun i hi pi => h ⟨i, hi, pi⟩⟩
-private theorem leftEnd (p : Path N g) :
+theorem leftEnd (p : Path N g) :
     ∃ a, g a = a ∧ ∀ i, i < a → i < g i := by
   obtain ⟨a, ha, lt⟩ := firstHit (fun i => g i ≤ i) N (p.bound N)
   refine ⟨a, ?_, fun i hi => Nat.lt_of_not_ge (lt i hi)⟩
@@ -1317,7 +1317,7 @@ private theorem leftEnd (p : Path N g) :
   have := p.diff (show a-1 ≤ a by omega)
   have := lt (a-1) (by omega)
   omega
-private theorem rightEnd (p : Path N g) :
+theorem rightEnd (p : Path N g) :
     ∃ b, g b = b ∧ ∀ i, b < i → g i < i := by
   obtain ⟨r, hr, lt⟩ := firstHit (fun j => N-j ≤ g (N-j)) N (by omega)
   have rb : r ≤ N := by
@@ -1335,7 +1335,7 @@ private theorem rightEnd (p : Path N g) :
   have := strict (N-r+1) (by omega)
   have := p.step (N-r)
   omega
-private theorem leftSide (p : Path N g) (hl : g l = l) (lt : ∀ i, i < l → i < g i) :
+theorem leftSide (p : Path N g) (hl : g l = l) (lt : ∀ i, i < l → i < g i) :
     Side l (fun i => l - g (l-i)) := by
   refine ⟨⟨fun i => Nat.sub_le _ _, ?_, ?_⟩, ?_, ?_⟩
   · intro i
@@ -1350,7 +1350,7 @@ private theorem leftSide (p : Path N g) (hl : g l = l) (lt : ∀ i, i < l → i 
     have := lt (l-i) (by omega)
     simp only
     omega
-private theorem rightSide {b : Nat} (p : Path N g) (hb : g b = b) (gt : ∀ i, b < i → g i < i) :
+theorem rightSide {b : Nat} (p : Path N g) (hb : g b = b) (gt : ∀ i, b < i → g i < i) :
     Side (N-b) (fun i => g (b+i) - b) := by
   refine ⟨⟨fun i => Nat.sub_le_sub_right (p.bound _) b, ?_, ?_⟩, ?_, ?_⟩
   · intro i
@@ -1436,7 +1436,7 @@ end Roots
 
 /- Roots.Sides -/
 namespace Roots
-private theorem small_side {n : Nat} (hn : n ≤ 1) (f : Map) :
+theorem small_side {n : Nat} (hn : n ≤ 1) (f : Map) :
     Side n f ↔ f = (fun _ => 0) := by
   constructor
   · rintro ⟨p, f0, lt⟩
@@ -1452,7 +1452,7 @@ private theorem small_side {n : Nat} (hn : n ≤ 1) (f : Map) :
   · rintro rfl
     exact ⟨⟨fun _ => Nat.zero_le _, fun _ => ⟨Nat.le_refl _, Nat.zero_le _⟩,
       fun _ _ => rfl⟩, rfl, fun _ h => h⟩
-private theorem side_last {n : Nat} (hn : 0 < n) (f : Map) :
+theorem side_last {n : Nat} (hn : 0 < n) (f : Map) :
     Side (n+1) f ↔ Side n f ∨ ∃ u, Side n u ∧ riseAt n u = f := by
   constructor
   · rintro ⟨p, f0, lt⟩
@@ -1938,7 +1938,7 @@ theorem start_charge (c : Nat) : cost (startWord c) = c := by
   split
   · rw [show cost [] = 0 from rfl]; omega
   · rw [show cost [false] = 1 from rfl]; omega
-private theorem spin_prefix (k : Nat) (w extra : List Bool) (hlen : k ≤ w.length)
+theorem spin_prefix (k : Nat) (w extra : List Bool) (hlen : k ≤ w.length)
     (h : spin k (w ++ extra) ≠ none) :
     ∃ u, w = List.replicate k true ++ u := by
   induction k generalizing w extra with
@@ -2095,10 +2095,10 @@ end Roots
 
 /- Roots.LeadingSide -/
 namespace Roots
-private theorem run_pos (p : List Nat) :
+theorem run_pos (p : List Nat) :
     0 < runMult p ↔ ∃ w, cost w = p.length ∧ scan p w = true := by
   simp only [runMult, List.length_pos_iff_exists_mem, List.mem_filter, (tiles_lists _).2]
-private theorem spin_to_false {k x : Nat} {v : List Bool} (hx : x ≤ k)
+theorem spin_to_false {k x : Nat} {v : List Bool} (hx : x ≤ k)
     (h : spin x (List.replicate k true ++ [false]) = some (false :: v)) :
     x = k := by
   have splitAt : List.replicate k true =
@@ -2108,14 +2108,14 @@ private theorem spin_to_false {k x : Nat} {v : List Bool} (hx : x ≤ k)
   cases e : k-x with
   | zero => omega
   | succ a => simp [e, List.replicate_succ] at h
-private theorem tail_saturated {x : Nat} {xs : List Nat}
+theorem tail_saturated {x : Nat} {xs : List Nat}
     (hv : Valid (x :: xs)) (hh : holes (x :: xs) = (x :: xs).length/2) :
     holes xs = xs.length / 2 := by
   rw [Valid] at hv
   have := holes_le hv.2
   rw [holes, List.length_cons] at hh
   split at hh <;> omega
-private theorem start_determines {p : List Nat} (hv : Valid p)
+theorem start_determines {p : List Nat} (hv : Valid p)
     (hh : holes p = p.length/2) (ha : scan p (startWord p.length) = true) :
     p = top p.length := by
   induction p with
@@ -2144,7 +2144,7 @@ theorem hottest_even {c : Nat} (he : c%2 = 0) (p : List Nat) :
       exact ha)
   · rintro rfl
     exact ⟨top_length _, top_clip _, by rw [top_mult]; decide, top_holes _⟩
-private theorem odd_accept {c x : Nat} (he : c%2 = 0) (hx : x ≤ c/2) :
+theorem odd_accept {c x : Nat} (he : c%2 = 0) (hx : x ≤ c/2) :
     0 < runMult (x :: top c) := by
   apply (run_pos _).mpr
   refine ⟨List.replicate x true ++ false :: List.replicate (c/2-x) true, ?_, ?_⟩
@@ -2157,7 +2157,7 @@ private theorem odd_accept {c x : Nat} (he : c%2 = 0) (hx : x ≤ c/2) :
     have ha := start_accept c
     rw [startWord, ite_eq_left he, List.append_nil] at ha
     exact ha
-private theorem hottest_odd {c : Nat} (he : c%2 = 0) (p : List Nat) :
+theorem hottest_odd {c : Nat} (he : c%2 = 0) (p : List Nat) :
     Hottest (c+1) p ↔ ∃ x, x < c/2+1 ∧ x :: top c = p := by
   constructor
   · rintro ⟨hl, _, hp, hh⟩
@@ -2220,14 +2220,14 @@ theorem scan_size (p : List Nat) : Size (fun w => scan p w = true) (runMult p) :
   intro w
   rw [List.mem_filter, (tiles_lists _).2]
   exact ⟨And.right,fun h => ⟨scan_cost h,h⟩⟩
-private theorem last_turn (n : Nat) (w : Word) :
+theorem last_turn (n : Nat) (w : Word) :
     spin (n+1) w = (spin n w).bind (tick true) := by
   induction n generalizing w with
   | zero => simp [spin]
   | succ n ih =>
     rw [spin, spin, Option.bind_assoc]
     cases tick true w <;> simp only [Option.bind_none, Option.bind_some, ih]
-private theorem stopped (x : Nat) (w u : Word) :
+theorem stopped (x : Nat) (w u : Word) :
     spin (x+1) w ≠ some (u ++ [false]) := by
   rw [last_turn]
   intro e
@@ -2263,7 +2263,7 @@ theorem reverse_turn (x b : Nat) (u w : Word) :
       rw [spin_turn, List.append_assoc, List.singleton_append]
     rw [spin_injective he hr, ← List.append_assoc] at hv
     exact stopped _ _ _ hv
-private theorem back (x : Nat) (w v : Word) :
+theorem back (x : Nat) (w v : Word) :
     block x w = some v ↔ spin x w = some (false :: v) ∨
       ∃ u, v = u ++ [false] ∧ spin x w = some (true :: u) := by
   unfold block
@@ -2275,7 +2275,7 @@ private theorem back (x : Nat) (w v : Word) :
     | false :: u => exact .inl (by rw [← Option.some.inj h]; exact hu)
     | true :: u => exact .inr ⟨u,(Option.some.inj h).symm,hu⟩
   · rintro (h|⟨u,rfl,h⟩) <;> rw [h] <;> rfl
-private theorem last_zero (u v : Word) (n : Nat) :
+theorem last_zero (u v : Word) (n : Nat) :
     u ++ false :: bars n = v ++ [false] ↔ n = 0 ∧ v = u := by
   cases n with
   | zero =>
@@ -2330,7 +2330,7 @@ end Roots
 
 /- Roots.FewRoots -/
 namespace Roots
-private theorem top_scan (k : Nat) (w : Word) :
+theorem top_scan (k : Nat) (w : Word) :
     scan (top (2*k)) w = true ↔ w = bars k := by
   constructor
   · intro h
@@ -2343,7 +2343,7 @@ private theorem top_scan (k : Nat) (w : Word) :
     have h := start_accept (2*k)
     rw [startWord,ite_eq_left (by omega), List.append_nil,show 2*k/2=k by omega] at h
     exact h
-private theorem scan_two {k x y : Nat} (hy : y ≤ k) (w : Word) :
+theorem scan_two {k x y : Nat} (hy : y ≤ k) (w : Word) :
     scan (x :: y :: top (2*k)) w = true ↔
       (x+y ≤ k ∧ w = double x y (k-y-x)) ∨ (y=k ∧ w = bars (y+1)) := by
   simp only [scan_step,top_scan,exists_eq_right,back_pure,hy,true_and]
@@ -2353,12 +2353,12 @@ private theorem scan_two {k x y : Nat} (hy : y ≤ k) (w : Word) :
     exact h.imp (fun ⟨_,e⟩ => ⟨by omega,e⟩) (fun ⟨_,e⟩ => ⟨by omega,e⟩)
   · intro h
     exact h.imp (fun ⟨_,e⟩ => ⟨by omega,e⟩) (fun ⟨_,e⟩ => ⟨by omega,e⟩)
-private theorem choice_size {α : Type} (P : Prop) [Decidable P] (a : α) :
+theorem choice_size {α : Type} (P : Prop) [Decidable P] (a : α) :
     Size (fun w => P ∧ w = a) (if P then 1 else 0) := by
   by_cases h : P
   · exact ⟨[a], ⟨by simp,by simp [h]⟩,by simp [h]⟩
   · exact ⟨[], ⟨by simp,by simp [h]⟩,by simp [h]⟩
-private theorem distinct_words (x y b n : Nat) : double x y b ≠ bars n := by
+theorem distinct_words (x y b n : Nat) : double x y b ≠ bars n := by
   intro he
   have hf : false ∈ bars n := by rw [← he]; simp [double]
   simp [bars] at hf
@@ -2371,7 +2371,7 @@ theorem two_blocks {k x y : Nat} (hy : y ≤ k) :
       rintro w ⟨_,rfl⟩ ⟨_,e⟩
       exact distinct_words _ _ _ _ e)
   exact h.iff_of (scan_two hy)
-private theorem three_a (k z x y : Nat) :
+theorem three_a (k z x y : Nat) :
     Size (fun w => x+y ≤ k ∧ block z w = some (double x y (k-y-x)))
       ((if x+y+z ≤ k then 1 else 0) + (if x+y=k ∧ z ≤ y then 1 else 0)) := by
   let a := bars z ++ false :: double x y (k-y-x-z)
@@ -2420,16 +2420,16 @@ end Roots
 
 /- Roots.NextPatterns -/
 namespace Roots
-private theorem tail_pos {x : Nat} {p : List Nat} (h : 0 < runMult (x::p)) :
+theorem tail_pos {x : Nat} {p : List Nat} (h : 0 < runMult (x::p)) :
     0 < runMult p := by
   obtain ⟨w,hw⟩ := (scan_size _).pos_iff.mp h
   obtain ⟨v,_,hv⟩ := (scan_step ..).mp hw
   exact (scan_size _).pos_iff.mpr ⟨v,hv⟩
-private theorem clip_cons {x : Nat} {p : List Nat} (h : clip (x::p) = x::p) :
+theorem clip_cons {x : Nat} {p : List Nat} (h : clip (x::p) = x::p) :
     x ≤ cap (p.length+1) ∧ clip p = p := by
   rw [clip,List.cons.injEq] at h
   exact ⟨by omega,h.2⟩
-private theorem pure_first {k : Nat} {p : List Nat} (hl : p.length = 2*k+1)
+theorem pure_first {k : Nat} {p : List Nat} (hl : p.length = 2*k+1)
     {w : Word} (hw : scan ((k+1) :: p) w = true) : w = bars (k+1) := by
   have hc := scan_cost hw
   rw [List.length_cons,hl] at hc
@@ -2441,17 +2441,17 @@ private theorem pure_first {k : Nat} {p : List Nat} (hl : p.length = 2*k+1)
     simp [h] at hu
   rw [start_forced hc ht,startWord,ite_eq_left (by omega),
       show (2*k+1+1)/2=k+1 by omega,List.append_nil]
-private theorem too_many {p : List Nat} (h : 1 < runMult p)
+theorem too_many {p : List Nat} (h : 1 < runMult p)
     (a : Word) (ha : ∀ w, scan p w = true → w = a) : False := by
   have s := scan_size p
   obtain ⟨w,hw⟩ := s.pos_iff.mp (by omega)
   have he := s.one_iff.mpr ⟨w,hw,fun v hv => (ha v hv).trans (ha w hw).symm⟩
   omega
-private theorem force_tail {k : Nat} {p : List Nat} (hl : p.length = 2*k)
+theorem force_tail {k : Nat} {p : List Nat} (hl : p.length = 2*k)
     (hc : clip p = p) (hp : 0 < runMult p) (hh : holes p = k) :
     p = top (2*k) :=
   (hottest_even (c := 2*k) (by omega) p).mp ⟨hl,hc,hp,by omega⟩
-private theorem even_form {k : Nat} {p : List Nat} (h : Near (2*k+2) p) :
+theorem even_form {k : Nat} {p : List Nat} (h : Near (2*k+2) p) :
     ∃ x y, x ≤ k ∧ y ≤ k ∧ p = x :: y :: top (2*k) := by
   obtain ⟨hl,hc,hm,hh⟩ := h
   match p with
@@ -2475,7 +2475,7 @@ private theorem even_form {k : Nat} {p : List Nat} (h : Near (2*k+2) p) :
     rw [ite_eq_right (by unfold cap; omega),ite_eq_right (by simp only [List.length_cons,cap]; omega)] at hh
     have hf : holes p = k := by omega
     exact ⟨x,y,hlt,hle,by rw [force_tail (k:=k) (by omega) (clip_cons hc).2 (tail_pos hpos) hf]⟩
-private theorem odd_form {k : Nat} {p : List Nat} (h : Near (2*k+3) p) :
+theorem odd_form {k : Nat} {p : List Nat} (h : Near (2*k+3) p) :
     ∃ z x y, z ≤ k+1 ∧ x ≤ k ∧ y ≤ k ∧ p = z :: x :: y :: top (2*k) := by
   obtain ⟨hl,hc,hm,hh⟩ := h
   match p with
@@ -2530,7 +2530,7 @@ theorem near_even (k : Nat) (f : Nat → Bool) (p : List Nat) :
       rw [ite_eq_right (by rw [cap,top_length]; omega),
           ite_eq_right (by rw [cap,List.length_cons,top_length]; omega)]
       omega
-private theorem odd_build {k x y z m : Nat} (hx : x ≤ k) (hy : y ≤ k) (hz : z ≤ k)
+theorem odd_build {k x y z m : Nat} (hx : x ≤ k) (hy : y ≤ k) (hz : z ≤ k)
     (hm : 1 < m) (e : runMult (z :: x :: y :: top (2*k)) = m)
     {f : Nat → Bool} (h : f m = true) : NearTest (2*k+3) f (z :: x :: y :: top (2*k)) := by
   unfold NearTest Near
@@ -2588,12 +2588,12 @@ end Roots
 
 /- Roots.PairCount -/
 namespace Roots
-private theorem extend_eq {x y : Nat} {u v : RunsPair}
+theorem extend_eq {x y : Nat} {u v : RunsPair}
     (e : extendPair x u = extendPair y v) : x = y ∧ u = v := by
   obtain ⟨hx, h1⟩ := List.cons.inj (congrArg Prod.fst e)
   have h2 := congrArg Prod.snd e
   exact ⟨hx, Prod.ext h1 h2⟩
-private theorem fits_cons {x y n : Nat} {p q : List Nat} {z : RunsPair} :
+theorem fits_cons {x y n : Nat} {p q : List Nat} {z : RunsPair} :
     fits (x :: p) q n (extendPair y z) ↔
       min y (cap (p.length + 1)) = x ∧ y - x ≤ n ∧ fits p q (n - (y-x)) z := by
   simp only [fits, extendPair, clip_cons_iff, List.sum_cons]
@@ -2606,7 +2606,7 @@ private theorem fits_cons {x y n : Nat} {p q : List Nat} {z : RunsPair} :
     exact ⟨hy, by omega, hp, hq, by omega⟩
   · rintro ⟨hy, h, hp, hq, le⟩
     exact ⟨⟨hy, hp⟩, hq, by omega⟩
-private theorem empty_left (q : List Nat) (hq : clip q = q) (n : Nat) :
+theorem empty_left (q : List Nat) (hq : clip q = q) (n : Nat) :
     Size (fits [] q n) (ways (holes q + 1) n) := by
   let cell (i : Nat) (z : RunsPair) :=
     z.1 = [] ∧ clip z.2 = q ∧ z.2.sum = q.sum + i
@@ -2642,7 +2642,7 @@ private theorem empty_left (q : List Nat) (hq : clip q = q) (n : Nat) :
       exact ⟨ys.sum - q.sum, by omega, rfl, c, by omega⟩
   · rintro ⟨i, hi, rfl, c, e⟩
     exact ⟨rfl, c, by simp only [List.sum_nil, Nat.zero_add]; omega⟩
-private theorem pair_excess (p q : List Nat) (hp : clip p = p) (hq : clip q = q) (n : Nat) :
+theorem pair_excess (p q : List Nat) (hp : clip p = p) (hq : clip q = q) (n : Nat) :
     Size (fits p q n) (ways (holes p + holes q + 1) n) := by
   induction p generalizing n with
   | nil =>
@@ -2723,7 +2723,7 @@ namespace Roots
 variable {mult : Nat → Map → Nat}
   (sm : ∀ {m : Nat} {g : Map}, Side m g → Size (SR m g) (mult m g))
 include sm
-private theorem size_condition (N : Nat) (a : Nat → Nat)
+theorem size_condition (N : Nat) (a : Nat → Nat)
     (P : Nat → Prop) (B : Nat → Map → Prop)
     (s : ∀ m, Size (fun u => Side m u ∧ P (mult m u)) (a m))
     (path : ∀ g, B N g → Path N g)
@@ -2773,7 +2773,7 @@ theorem size_uniqueRoot (N : Nat) (a : Nat → Nat)
     · rintro ⟨rfl, rfl⟩
       rfl
 omit sm in
-private theorem size_pair (N i j : Nat) (a : Nat → Nat → Nat)
+theorem size_pair (N i j : Nat) (a : Nat → Nat → Nat)
     (si : ∀ m, Size (sideExact mult m i) (a m i))
     (sj : ∀ m, Size (sideExact mult m j) (a m j)) :
     Size (pairTarget mult N i j) (crossSum N (fun m => a m i) (fun m => a m j)) := by
@@ -2827,14 +2827,14 @@ end Roots
 
 /- Roots.Gap -/
 namespace Roots
-private theorem charge_false (w : List Bool) :
+theorem charge_false (w : List Bool) :
     cost (w ++ [false]) = cost w + 1 := by
   simp [cost, ones, List.count_append, Nat.add_right_comm]
-private theorem charge_true (w : List Bool) :
+theorem charge_true (w : List Bool) :
     cost (w ++ [true]) = cost w + 2 := by
   simp [cost, ones, List.count_append]
   omega
-private theorem flat_accept {g : Map} (m : Nat) (hg : ∀ i, i ≤ m → g i = 0)
+theorem flat_accept {g : Map} (m : Nat) (hg : ∀ i, i ≤ m → g i = 0)
     (w : List Bool) (hw : cost w = m) : accept g m w = true := by
   induction m generalizing w with
   | zero =>
@@ -2861,7 +2861,7 @@ theorem mult_zero (m : Nat) : mult m (fun _ => 0) = D m := by
   unfold mult good
   rw [Nat.sub_zero, List.filter_eq_self.mpr, tiles_length]
   exact fun w hw => flat_accept m (fun _ _ => rfl) w ((tiles_lists m).2 w |>.mp hw)
-private theorem must_rise {g : Map} (hg : g 0 = 0) {m : Nat} (hp : 0 < g m) :
+theorem must_rise {g : Map} (hg : g 0 = 0) {m : Nat} (hp : 0 < g m) :
     ∃ i : Nat, ∀ w : List Bool, accept g m w = true → w[i]? = some true := by
   induction m with
   | zero => omega
@@ -2957,7 +2957,7 @@ theorem mult_gap {m : Nat} {g : Map} (h : Side m g) (hp : 0 < g m) :
 theorem ramp_side {c : Nat} (hc : 0 < c) (t : Nat) : Side (c+t) (ramp c t) := by
   refine ⟨⟨fun i => ?_, fun i => ?_, fun i hi => ?_⟩, ?_, fun i hi => ?_⟩ <;>
     unfold ramp <;> omega
-private theorem rises_append (t : Nat) (w : List Bool) :
+theorem rises_append (t : Nat) (w : List Bool) :
     rises t (w ++ [true]) ↔ rises t w := by
   induction t generalizing w with
   | zero => simp [rises]
@@ -2966,7 +2966,7 @@ private theorem rises_append (t : Nat) (w : List Bool) :
     | [] => cases t <;> simp [rises]
     | false :: w => simp [rises]
     | true :: w => simp [rises, ih]
-private theorem ramp_accept {g : Map} {c : Nat} (hc : 0 < c)
+theorem ramp_accept {g : Map} {c : Nat} (hc : 0 < c)
     (hz : ∀ i, i ≤ c → g i = 0) (t : Nat) (he : ∀ i, i < t → edge g (c+i) = true)
     (w : List Bool) (hw : cost w = c) :
     accept g (c+t) w = true ↔ rises t w := by
@@ -2982,7 +2982,7 @@ private theorem ramp_accept {g : Map} {c : Nat} (hc : 0 < c)
       rw [accept, e, rises, ← rises_append t w]
       apply ih (fun i hi => he i (by omega))
       rw [charge_true, ← cost_true, hw]
-private theorem ramp_size (c t : Nat) :
+theorem ramp_size (c t : Nat) :
     Size (fun w => cost w = c ∧ rises t w) (rampCount c t) := by
   induction t generalizing c with
   | zero =>
@@ -3034,7 +3034,7 @@ theorem mult_ramp {c : Nat} (hc : 0 < c) (t : Nat) :
       exact decide_eq_true (by omega)
     rw [ramp_accept hc hz t ed w hw]
   · simp [hw]
-private theorem gap_ramp (n : Nat) : gapTarget (n+3) = ramp (n+2) 1 := by
+theorem gap_ramp (n : Nat) : gapTarget (n+3) = ramp (n+2) 1 := by
   funext i
   unfold gapTarget ramp
   split <;> omega
@@ -3197,7 +3197,7 @@ theorem global_extremum (p : Path N g) (s : Size (Root N g) k) :
       · rw [h]; simp [defect, proj, funext_iff]
       · rw [h]; simp [defect, proj, funext_iff]; intro i; omega
     exact (eq.mpr hx.2).trans (congrArg D hx.1)
-private theorem reduction (h : Side m u) (hu : u ≠ (fun _ => 0)) :
+theorem reduction (h : Side m u) (hu : u ≠ (fun _ => 0)) :
     mult m u = 0 ∨ (2 ≤ m-u m ∧ mult m u ≤ D (m-u m-2)) := by
   have hp : 0 < u m := by
     apply Nat.pos_of_ne_zero
@@ -3218,7 +3218,7 @@ private theorem reduction (h : Side m u) (hu : u ≠ (fun _ => 0)) :
     right
     rw [show c+2-2=c by omega]
     omega
-private theorem reduce_pair (hu : Side l u) (hv : Side r v) (ne : u ≠ fun _ => 0) :
+theorem reduce_pair (hu : Side l u) (hv : Side r v) (ne : u ≠ fun _ => 0) :
     mult l u * mult r v = 0 ∨
     (2 ≤ l-u l + (r-v r) ∧ mult l u * mult r v ≤ D (l-u l + (r-v r)-2)) := by
   rcases reduction hu ne with h|⟨h,h'⟩
@@ -3266,9 +3266,9 @@ end Roots
 
 /- Roots.PairJoin -/
 namespace Roots
-private theorem layer_of_length {x : List Nat} {a : Nat} (hx : x.length = a) :
+theorem layer_of_length {x : List Nat} {a : Nat} (hx : x.length = a) :
     layer a x.sum (fromRuns x) := hx ▸ layer_runs x
-private theorem assemble_inj {a b t : Nat} {test : Nat → Bool}
+theorem assemble_inj {a b t : Nat} {test : Nat → Bool}
     (z w : List Nat × List Nat) (hz : Raw a b t test z) (hw : Raw a b t test w)
     (e : assemble a b t z = assemble a b t w) : z = w := by
   obtain ⟨hx,hy,hs,_⟩ := hz
@@ -3279,7 +3279,7 @@ private theorem assemble_inj {a b t : Nat} {test : Nat → Bool}
     h' (layer_of_length hu).1 (layer_of_length hv).1 e
   exact Prod.ext (runs_inj (hx.trans hu.symm) (by omega) ex)
     (runs_inj (hy.trans hv.symm) (by omega) ey)
-private theorem assemble_full {a b t : Nat} {test : Nat → Bool}
+theorem assemble_full {a b t : Nat} {test : Nat → Bool}
     {z : List Nat × List Nat} (hz : Raw a b t test z) :
     Full a b t test (assemble a b t z) := by
   obtain ⟨hx,hy,hs,hk⟩ := hz
@@ -3300,7 +3300,7 @@ private theorem assemble_full {a b t : Nat} {test : Nat → Bool}
   · have := p.bound (a+b+t)
     rw [hv'] at hr
     omega
-private theorem assemble_onto {a b t : Nat} {test : Nat → Bool} {g : Map}
+theorem assemble_onto {a b t : Nat} {test : Nat → Bool} {g : Map}
     (pg : Full a b t test g) : ∃ z, Raw a b t test z ∧ assemble a b t z = g := by
   obtain ⟨p,h0,hN,k,s,hk⟩ := pg
   obtain ⟨l,r,u,v,h,hu,hv,rfl⟩ := path_split p
@@ -3468,7 +3468,7 @@ end Roots
 
 /- Roots.Leading -/
 namespace Roots
-private theorem ways_step (j n : Nat) :
+theorem ways_step (j n : Nat) :
     ways (j+1) (n+1) = ways (j+1) n + ways j (n+1) := by
   rw [ways_succ, List.range_succ, List.map_append, List.sum_append,
     List.map_singleton, List.sum_singleton, ← ways_succ]
@@ -3535,13 +3535,13 @@ end Roots
 
 /- Roots.Secondary -/
 namespace Roots
-private theorem guarded {α : Type} {P : α → Prop} {n : Nat}
+theorem guarded {α : Type} {P : α → Prop} {n : Nat}
     (h : Size P n) (b : Bool) :
     Size (fun x => b = true ∧ P x) (if b then n else 0) := by
   cases b with
   | false => exact ⟨[], ⟨by simp,by simp⟩,rfl⟩
   | true => exact h.iff_of (fun _ => by simp)
-private theorem one_pattern (p : List Nat) : Size (fun q => q=p) 1 :=
+theorem one_pattern (p : List Nat) : Size (fun q => q=p) 1 :=
   ⟨[p],⟨by simp,fun _ => List.mem_singleton⟩,rfl⟩
 theorem next_size (c : Nat) (f : Nat → Bool) : Size (NearTest c f) (beta c f) := by
   unfold beta
@@ -3575,7 +3575,7 @@ theorem next_size (c : Nat) (f : Nat → Bool) : Size (NearTest c f) (beta c f) 
     rw [show (if f 2 then 2*k+3-3 else 0) =
       (if f 2 then k else 0)+(if f 2 then k else 0) by split <;> omega]
     exact total.iff_of (near_odd k f)
-private theorem top_one {a : Nat} {p : List Nat} (h : Hottest a p) : runMult p = 1 :=
+theorem top_one {a : Nat} {p : List Nat} (h : Hottest a p) : runMult p = 1 :=
   max_holes_unique h.2.1 h.2.2.1 (by rw [h.1]; exact h.2.2.2)
 theorem big_sides {a b : Nat} {f : Nat → Bool}
     (h0 : f 0 = false) (h1 : f 1 = false) {z : Pair} (hz : z ∈ pairs a b f) :
@@ -3646,12 +3646,12 @@ end Roots
 
 /- Roots.Rate -/
 namespace Roots
-private theorem delta_diffs (d : Nat) (f : Nat → Int) :
+theorem delta_diffs (d : Nat) (f : Nat → Int) :
     delta (diffs d f) = diffs (d+1) f := by
   induction d generalizing f with
   | zero => rfl
   | succ d ih => exact ih (delta f)
-private theorem delta_mul_arg (d : Nat) (f : Nat → Int) (t : Nat) :
+theorem delta_mul_arg (d : Nat) (f : Nat → Int) (t : Nat) :
     diffs (d+1) (fun i => (i : Int) * f i) t =
     ((t : Int)+d+1)*diffs (d+1) f t + ((d : Int)+1)*diffs d f t := by
   induction d generalizing t with
@@ -3746,7 +3746,7 @@ theorem remove_prefix (p w z : Word) :
     | true =>
       rw [readQ,List.append_assoc,ih]
       simp [ones,zeros,List.replicate_succ,List.append_assoc]
-private theorem short_fails (j t : Nat) (z : Word) :
+theorem short_fails (j t : Nat) (z : Word) :
     readQ (zeros j ++ true :: z) (zeros t) = false := by
   induction j generalizing t with
   | zero => cases t <;> rfl
@@ -3798,7 +3798,7 @@ theorem all_flat (w : Word) :
     | true :: w =>
       rw [cost_true] at e
       exact ih (w ++ [false]) (by rw [cost_add, show cost [false] = 1 from rfl]; omega)
-private theorem last_domino (z : Word) :
+theorem last_domino (z : Word) :
     readQ z [true] = true ↔ ∃ r, z = bars r ++ zeros 2 := by
   induction z with
   | nil =>
@@ -3846,7 +3846,7 @@ end Roots
 
 /- Roots.EqualityWords -/
 namespace Roots
-private theorem erase_mid (p q : Word) :
+theorem erase_mid (p q : Word) :
     (p ++ true :: q).eraseIdx p.length = p ++ q ∧
     (p ++ true :: q)[p.length]? = some true := by
   induction p with
@@ -3880,7 +3880,7 @@ theorem remainder_size {m n j : Nat} {g : Map} {z : Word}
     rw [after_rise] at ha
     rw [cost_add,cost_true] at hw
     exact ⟨by rw [cost_add]; omega,p,q,rfl,rfl,ha⟩
-private theorem covers {n j k : Nat} {z : Word} (sz : Size (Remainder n j z) k) :
+theorem covers {n j k : Nat} {z : Word} (sz : Size (Remainder n j z) k) :
     k = D n ↔ ∀ w, cost w = n → Remainder n j z w := by
   have all : Size (fun w => cost w = n) (D n) :=
     ⟨tiles n,tiles_lists n,tiles_length n⟩
@@ -3894,7 +3894,7 @@ private theorem covers {n j k : Nat} {z : Word} (sz : Size (Remainder n j z) k) 
     omega
   · intro h
     exact sz.unique (all.iff_of (fun v => ⟨fun e => e.1,h v⟩))
-private theorem word_length (n j : Nat) :
+theorem word_length (n j : Nat) :
     (∀ w : Word, cost w = n → j ≤ w.length) ↔ j ≤ (n+1)/2 := by
   constructor
   · intro h
@@ -3933,11 +3933,11 @@ end Roots
 
 /- Roots.GapCases -/
 namespace Roots
-private theorem zero_count (j : Nat) : ones (zeros j) = 0 := by
+theorem zero_count (j : Nat) : ones (zeros j) = 0 := by
   have h := cost_zeros j
   rw [cost,zeros,List.length_replicate] at h
   exact Nat.add_left_cancel (h.trans (Nat.add_zero j).symm)
-private theorem late_fails (l r : Nat) :
+theorem late_fails (l r : Nat) :
     readQ (zeros (l+2) ++ (bars (r+1) ++ zeros 2))
       ((true :: zeros l) ++ [true]) = false := by
   have he := remove_prefix (true :: zeros l ++ [true]) [] (bars (r+1) ++ zeros 2)
@@ -3948,7 +3948,7 @@ private theorem late_fails (l r : Nat) :
     omega
   rw [hl,List.append_nil,List.nil_append,hz] at he
   exact he
-private theorem light_word {v : Word} (h : cost v ≤ 1) : v = zeros (cost v) := by
+theorem light_word {v : Word} (h : cost v ≤ 1) : v = zeros (cost v) := by
   match v with
   | [] => rfl
   | false :: v =>
@@ -3994,7 +3994,7 @@ theorem remainder_sharp {n j k : Nat} {z : Word} (sz : Size (Remainder n j z) k)
       rw [hc] at e
       rw [e,flat_domino]
       exact ⟨r,rfl⟩
-private theorem first_one {m : Nat} {g : Map} (h : g 0 = 0) (hm : 0 < g m) :
+theorem first_one {m : Nat} {g : Map} (h : g 0 = 0) (hm : 0 < g m) :
     ∃ j z, cut g 0 m = zeros j ++ true :: z := by
   induction m with
   | zero => omega
@@ -4188,9 +4188,9 @@ theorem example_patterns :
       (fun z => (z.1,z.2,runMult z.1,deg z,baseSum z))) =
     [([0,0,0],[],3,0,0),([0,1,0],[],1,1,1),([1,0,0],[],1,0,1),([1,1,0],[],1,1,2)] := by
   decide +kernel
-private theorem one_box (n : Nat) : ways 1 n = 1 := by
+theorem one_box (n : Nat) : ways 1 n = 1 := by
   simpa [binomial] using ways_binomial 0 n
-private theorem two_boxes (n : Nat) : ways 2 n = n+1 := by
+theorem two_boxes (n : Nat) : ways 2 n = n+1 := by
   induction n with
   | zero => rfl
   | succ n ih =>

@@ -292,10 +292,14 @@ end Roots
 namespace Roots
 theorem cost_false (w : List Bool) : cost (false :: w) = cost w + 1 := by sorry
 theorem cost_true (w : List Bool) : cost (true :: w) = cost w + 2 := by sorry
+theorem cost_zero_iff (w : List Bool) : cost w = 0 ↔ w = [] := by sorry
+theorem nodup_prepend (b : Bool) {ws : List (List Bool)} (h : ws.Nodup) : (ws.map (b :: ·)).Nodup := by sorry
 theorem tiles_lists (n : Nat) : Lists (fun w => cost w = n) (tiles n) := by sorry
 theorem tiles_length (n : Nat) : (tiles n).length = D n := by sorry
 theorem D_pos (n : Nat) : 0 < D n := by sorry
+theorem D_step (n : Nat) : D n ≤ D (n+1) := by sorry
 theorem D_lt {a b : Nat} (h : a < b) (hb : 2 ≤ b) : D a < D b := by sorry
+theorem D_mul_strict (a b : Nat) : D (a+1) * D (b+1) < D (a+1+(b+1)) := by sorry
 theorem D_mul (a b : Nat) : D a * D b ≤ D (a+b) := by sorry
 theorem D_mul_eq (a b : Nat) : D a * D b = D (a+b) ↔ a=0 ∨ b=0 := by sorry
 end Roots
@@ -307,15 +311,25 @@ namespace Roots
 theorem clip_length (xs : List Nat) : (clip xs).length = xs.length := by sorry
 theorem clip_valid {xs : List Nat} (h : Valid xs) : Valid (clip xs) := by sorry
 theorem holes_le {xs : List Nat} (h : Valid xs) : holes xs ≤ xs.length / 2 := by sorry
+theorem first_flat (w : List Bool) : (∃ k, w = List.replicate k true) ∨ (∃ k u, w = List.replicate k true ++ false :: u) := by sorry
+theorem cost_initial (k : Nat) (w : List Bool) : cost (List.replicate k true ++ w) = 2*k + cost w := by sorry
 theorem spin_pure (k x : Nat) : spin x (List.replicate (k+1) true) = some (List.replicate (k+1) true) := by sorry
+theorem spin_fails {k x : Nat} (h : k < x) (u : List Bool) : spin x (List.replicate k true ++ false :: u) = none := by sorry
+theorem spin_at_cap {w : List Bool} {c : Nat} (hw : cost w = c) (hc : 0 < c) (x : Nat) : spin x w = spin (min x (cap c)) w ∧ (spin x w ≠ none → c%2 = 0 ∨ x < cap c) := by sorry
 theorem spin_charge {x : Nat} {w v : List Bool} (h : spin x w = some v) : cost v = cost w := by sorry
 theorem flat_charge {v u : List Bool} (h : tick false v = some u) : cost u + 1 = cost v := by sorry
+theorem scan_clip_valid (xs : List Nat) (w : List Bool) (hw : cost w = xs.length) : scan xs w = scan (clip xs) w ∧ (scan xs w = true → Valid xs) := by sorry
 theorem runMult_clip (xs : List Nat) : runMult xs = runMult (clip xs) := by sorry
 theorem runMult_valid {xs : List Nat} (h : 0 < runMult xs) : Valid xs := by sorry
 end Roots
 namespace Roots
+theorem diffs_move (k : Nat) {f g : Nat → Int} {m n : Nat} (e : ∀ i, f (m+i) = g (n+i)) : diffs k f m = diffs k g n := by sorry
+theorem diffs_zero (k n : Nat) : diffs k (fun _ => 0) n = 0 := by sorry
+theorem diffs_add (k : Nat) (f g : Nat → Int) (n : Nat) : diffs k (fun i => f i + g i) n = diffs k f n + diffs k g n := by sorry
+theorem ways_vanish (ways : Nat → Nat → Nat) (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0) (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum) {h k n : Nat} (hh : h ≤ k) (hn : 0 < n) : diffs k (fun i => (ways h i : Int)) n = 0 := by sorry
 theorem poly_shifted (ways : Nat → Nat → Nat) (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0) (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum) {h s d b : Nat} (hh : h ≤ d+1) (hb : s < b) : Poly d b (fun t => if s ≤ t then ways h (t-s) else 0) := by sorry
 theorem poly_sum {α : Type} (xs : List α) (a : α → Nat → Nat) {d b : Nat} (p : ∀ i, i ∈ xs → Poly d b (a i)) : Poly d b (fun t => (xs.map (fun i => a i t)).sum) := by sorry
+theorem ways_leading (ways : Nat → Nat → Nat) (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0) (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum) {h d : Nat} (hh : h ≤ d) (n : Nat) : diffs d (fun i => (ways (h+1) i : Int)) n = if h = d then 1 else 0 := by sorry
 theorem leading_count {α : Type} (xs : List α) (h s : α → Nat) {d b : Nat} (bd : ∀ i, i ∈ xs → h i ≤ d ∧ s i ≤ b) (ways : Nat → Nat → Nat) (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0) (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum) (n : Nat) (hn : b ≤ n) : diffs d (fun t => (((xs.map (fun i => if s i ≤ t then ways (h i + 1) (t-s i) else 0)).sum : Nat) : Int)) n = ((xs.filter (fun i => h i == d)).length : Int) := by sorry
 theorem leading_sum {α : Type} (xs : List α) (h s : α → Nat) {d b : Nat} (bd : ∀ i, i ∈ xs → h i ≤ d ∧ s i ≤ b) (top : ∃ i, i ∈ xs ∧ h i = d) (ways : Nat → Nat → Nat) (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0) (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum) (n : Nat) (hn : b ≤ n) : 0 < diffs d (fun t => (((xs.map (fun i => if s i ≤ t then ways (h i + 1) (t-s i) else 0)).sum : Nat) : Int)) n := by sorry
 theorem strengthened_poly_sum {α : Type} (xs : List α) (h s : α → Nat) {d b : Nat} (bd : ∀ i, i ∈ xs → h i ≤ d ∧ s i ≤ b) (ways : Nat → Nat → Nat) (h0 : ∀ n, ways 0 n = if n=0 then 1 else 0) (hs : ∀ h n, ways (h+1) n = ((List.range (n+1)).map (ways h)).sum) : Poly d b (fun t => (xs.map (fun i => if s i ≤ t then ways (h i+1) (t-s i) else 0)).sum) := by sorry
@@ -323,7 +337,9 @@ end Roots
 namespace Roots
 variable {α β : Type}
 theorem Size.map {p : α → Prop} {q : β → Prop} {k : Nat} (h : Size p k) (f : α → β) (inj : ∀ x y, p x → p y → f x = f y → x = y) (iff : ∀ y, q y ↔ ∃ x, p x ∧ f x = y) : Size q k := by sorry
+theorem length_rows (xs : List α) (ys : List β) : (xs.flatMap (fun x => ys.map (Prod.mk x))).length = xs.length * ys.length := by sorry
 theorem Size.prod {p : α → Prop} {q : β → Prop} {s t : Nat} (hp : Size p s) (hq : Size q t) : Size (fun z : α × β => p z.1 ∧ q z.2) (s * t) := by sorry
+theorem length_incl {xs ys : List α} (nd : xs.Nodup) (h : ∀ x, x ∈ xs → x ∈ ys) : xs.length ≤ ys.length := by sorry
 variable {P Q : α → Prop} {k l : Nat}
 theorem Size.le (h : Size P k) (h' : Size Q l) (sub : ∀ x, P x → Q x) : k ≤ l := by sorry
 theorem Size.unique (h : Size P k) (h' : Size P l) : k = l := by sorry
@@ -338,14 +354,25 @@ end Roots
 namespace Roots
 theorem ways_zero (t : Nat) : ways 0 t = if t = 0 then 1 else 0 := by sorry
 theorem ways_succ (h t : Nat) : ways (h+1) t = ((List.range (t+1)).map (ways h)).sum := by sorry
+theorem clipped_length (xs : List Nat) : (clip xs).length = xs.length := by sorry
 theorem clipped_sum_le (xs : List Nat) : (clip xs).sum ≤ xs.sum := by sorry
 theorem clip_cons_iff {x y : Nat} {p xs : List Nat} : clip (y :: xs) = x :: p ↔ min y (cap (p.length + 1)) = x ∧ clip xs = p := by sorry
+theorem excess_fibre (p : List Nat) (hp : clip p = p) (n : Nat) : Size (fun xs : List Nat => clip xs = p ∧ xs.sum = p.sum + n) (ways (holes p) n) := by sorry
 theorem clip_fibre (p : List Nat) (hp : clip p = p) (t : Nat) : Size (fun xs : List Nat => clip xs = p ∧ xs.sum = t) (shifted (holes p) p.sum t) := by sorry
 end Roots
 namespace Roots
+theorem grow_layer {m x : Nat} {f : Map} (p : Side m f) : Side (m+1+x) (grow m x f) := by sorry
 theorem layer_runs (xs : List Nat) : layer xs.length xs.sum (fromRuns xs) := by sorry
+theorem grow_flat (m x : Nat) (f : Map) : grow m x f m = grow m x f (m+1) := by sorry
+theorem grow_rise {m x i : Nat} (f : Map) (hl : m < i) (hr : i < m+1+x) : grow m x f i < grow m x f (i+1) := by sorry
+theorem grow_inj {m n x y : Nat} {f g : Map} (hf : Side m f) (hg : Side n g) (hl : m+1+x = n+1+y) (he : grow m x f = grow n y g) : m = n ∧ x = y ∧ f = g := by sorry
 theorem runs_inj {xs ys : List Nat} (hl : xs.length = ys.length) (hs : xs.sum = ys.sum) (he : fromRuns xs = fromRuns ys) : xs = ys := by sorry
+theorem last_flat {n : Nat} {g : Map} (hg : Side n g) (k : Nat) (hk : 0 < k) : ∃ i, i < k ∧ g i = g (i+1) ∧ g k + i + 1 = g i + k := by sorry
+theorem trunc_side {n : Nat} {g : Map} (h : Side n g) (m : Nat) : Side m (fun i => g (min i m)) := by sorry
 theorem runs_onto {c t : Nat} {g : Map} (h : layer c t g) : ∃ xs : List Nat, xs.length = c ∧ xs.sum = t ∧ fromRuns xs = g := by sorry
+theorem tick_accept (f : Map) (n : Nat) (w : List Bool) : accept f (n+1) w = (tick (edge f n) w).elim false (accept f n) := by sorry
+theorem accept_prefix (f : Map) (m x n : Nat) (hn : n ≤ m) : accept (grow m x f) n = accept f n := by sorry
+theorem accept_grow (f : Map) (m x n : Nat) (hn : n ≤ x) (w : List Bool) : accept (grow m x f) (m+1+n) w = ((spin n w).bind (tick false)).elim false (accept f m) := by sorry
 theorem runs_scan (xs : List Nat) : accept (fromRuns xs) (xs.length+xs.sum) = scan xs := by sorry
 theorem runs_mult (xs : List Nat) : mult (xs.length + xs.sum) (fromRuns xs) = runMult xs := by sorry
 end Roots
@@ -360,6 +387,11 @@ theorem join_ends (h : l+r ≤ N) (hu : Side l u) (hv : Side r v) : join N l r u
 theorem join_zero (h : l+r ≤ N) : join N l r (fun _ => 0) (fun _ => 0) = proj l (N-r) := by sorry
 theorem join_fixed (h : l+r ≤ N) (hu : Side l u) (hv : Side r v) (i : Nat) : join N l r u v i = i ↔ l ≤ i ∧ i ≤ N-r := by sorry
 theorem join_inj (h : l+r ≤ N) (hu : Side l u) (hv : Side r v) (h' : l'+r' ≤ N) (hu' : Side l' u') (hv' : Side r' v') (he : join N l r u v = join N l' r' u' v') : l = l' ∧ r = r' ∧ u = u' ∧ v = v' := by sorry
+theorem firstHit (P : Nat → Prop) (n : Nat) (hn : P n) : ∃ i, P i ∧ ∀ j, j < i → ¬P j := by sorry
+theorem leftEnd (p : Path N g) : ∃ a, g a = a ∧ ∀ i, i < a → i < g i := by sorry
+theorem rightEnd (p : Path N g) : ∃ b, g b = b ∧ ∀ i, b < i → g i < i := by sorry
+theorem leftSide (p : Path N g) (hl : g l = l) (lt : ∀ i, i < l → i < g i) : Side l (fun i => l - g (l-i)) := by sorry
+theorem rightSide {b : Nat} (p : Path N g) (hb : g b = b) (gt : ∀ i, b < i → g i < i) : Side (N-b) (fun i => g (b+i) - b) := by sorry
 theorem path_split (p : Path N g) : ∃ l r u v, l+r ≤ N ∧ Side l u ∧ Side r v ∧ g = join N l r u v := by sorry
 end Roots
 namespace Roots
@@ -369,6 +401,8 @@ theorem root_join {N l r : Nat} {u v g : Map} (h : l+r ≤ N) (hu : Side l u) (h
 theorem size_join {N l r s t : Nat} {u v : Map} (h : l+r ≤ N) (hu : Side l u) (hv : Side r v) (hs : Size (SR l u) s) (ht : Size (SR r v) t) : Size (Root N (join N l r u v)) (s*t) := by sorry
 end Roots
 namespace Roots
+theorem small_side {n : Nat} (hn : n ≤ 1) (f : Map) : Side n f ↔ f = (fun _ => 0) := by sorry
+theorem side_last {n : Nat} (hn : 0 < n) (f : Map) : Side (n+1) f ↔ Side n f ∨ ∃ u, Side n u ∧ riseAt n u = f := by sorry
 theorem sides_lists (m : Nat) : Lists (Side m) (sides m) := by sorry
 theorem sides_length (m : Nat) : (sides m).length = 2 ^ (m-1) := by sorry
 theorem sideCount_size (test : Nat → Bool) (m : Nat) : Size (fun u => Side m u ∧ test (mult m u) = true) (sideCount test m) := by sorry
@@ -408,6 +442,7 @@ theorem top_clip (c : Nat) : clip (top c) = top c := by sorry
 theorem top_holes (c : Nat) : holes (top c) = c/2 := by sorry
 theorem initial_charge (k : Nat) (w : List Bool) : cost (List.replicate k true ++ w) = 2*k + cost w := by sorry
 theorem start_charge (c : Nat) : cost (startWord c) = c := by sorry
+theorem spin_prefix (k : Nat) (w extra : List Bool) (hlen : k ≤ w.length) (h : spin k (w ++ extra) ≠ none) : ∃ u, w = List.replicate k true ++ u := by sorry
 theorem start_forced {c : Nat} {w : List Bool} (hw : cost w = c) (h : spin (c/2) w ≠ none) : w = startWord c := by sorry
 theorem spin_turn (k : Nat) (u : List Bool) : spin k (List.replicate k true ++ u) = some (u ++ List.replicate k true) := by sorry
 theorem start_step (c : Nat) : (spin ((c+1)/2) (startWord (c+1))).bind (tick false) = some (startWord c) := by sorry
@@ -419,44 +454,82 @@ theorem odd_forced {x : Nat} {xs : List Nat} {w : List Bool} (hv : Valid (x :: x
 theorem max_holes_unique {p : List Nat} (hp : clip p = p) (hm : 0 < runMult p) (hh : holes p = p.length / 2) : runMult p = 1 := by sorry
 end Roots
 namespace Roots
+theorem run_pos (p : List Nat) : 0 < runMult p ↔ ∃ w, cost w = p.length ∧ scan p w = true := by sorry
+theorem spin_to_false {k x : Nat} {v : List Bool} (hx : x ≤ k) (h : spin x (List.replicate k true ++ [false]) = some (false :: v)) : x = k := by sorry
+theorem tail_saturated {x : Nat} {xs : List Nat} (hv : Valid (x :: xs)) (hh : holes (x :: xs) = (x :: xs).length/2) : holes xs = xs.length / 2 := by sorry
+theorem start_determines {p : List Nat} (hv : Valid p) (hh : holes p = p.length/2) (ha : scan p (startWord p.length) = true) : p = top p.length := by sorry
 theorem hottest_even {c : Nat} (he : c%2 = 0) (p : List Nat) : Hottest c p ↔ p = top c := by sorry
+theorem odd_accept {c x : Nat} (he : c%2 = 0) (hx : x ≤ c/2) : 0 < runMult (x :: top c) := by sorry
+theorem hottest_odd {c : Nat} (he : c%2 = 0) (p : List Nat) : Hottest (c+1) p ↔ ∃ x, x < c/2+1 ∧ x :: top c = p := by sorry
 theorem hottest_size (c : Nat) : Size (Hottest c) (alpha c) := by sorry
 end Roots
 namespace Roots
 theorem scan_step (x : Nat) (p : List Nat) (w : Word) : scan (x :: p) w = true ↔ ∃ u, block x w = some u ∧ scan p u = true := by sorry
 theorem scan_cost {p : List Nat} {w : Word} (h : scan p w = true) : cost w = p.length := by sorry
 theorem scan_size (p : List Nat) : Size (fun w => scan p w = true) (runMult p) := by sorry
+theorem last_turn (n : Nat) (w : Word) : spin (n+1) w = (spin n w).bind (tick true) := by sorry
+theorem stopped (x : Nat) (w u : Word) : spin (x+1) w ≠ some (u ++ [false]) := by sorry
 theorem reverse_turn (x b : Nat) (u w : Word) : spin x w = some (u ++ false :: bars b) ↔ x ≤ b ∧ w = bars x ++ (u ++ false :: bars (b-x)) := by sorry
+theorem back (x : Nat) (w v : Word) : block x w = some v ↔ spin x w = some (false :: v) ∨ ∃ u, v = u ++ [false] ∧ spin x w = some (true :: u) := by sorry
+theorem last_zero (u v : Word) (n : Nat) : u ++ false :: bars n = v ++ [false] ↔ n = 0 ∧ v = u := by sorry
 theorem back_pure (k y : Nat) (w : Word) : block y w = some (bars k) ↔ y ≤ k ∧ w = single y (k-y) := by sorry
 theorem back_single (y b x : Nat) (w : Word) : block x w = some (single y b) ↔ (x ≤ b ∧ w = double x y (b-x)) ∨ (b = 0 ∧ w = bars (y+1)) := by sorry
 theorem back_double (x y b z : Nat) (w : Word) : block z w = some (double x y b) ↔ (z ≤ b ∧ w = bars z ++ false :: double x y (b-z)) ∨ (b = 0 ∧ z ≤ y ∧ w = bars z ++ single (x+1) (y-z)) := by sorry
 end Roots
 namespace Roots
+theorem top_scan (k : Nat) (w : Word) : scan (top (2*k)) w = true ↔ w = bars k := by sorry
+theorem scan_two {k x y : Nat} (hy : y ≤ k) (w : Word) : scan (x :: y :: top (2*k)) w = true ↔ (x+y ≤ k ∧ w = double x y (k-y-x)) ∨ (y=k ∧ w = bars (y+1)) := by sorry
+theorem choice_size {α : Type} (P : Prop) [Decidable P] (a : α) : Size (fun w => P ∧ w = a) (if P then 1 else 0) := by sorry
+theorem distinct_words (x y b n : Nat) : double x y b ≠ bars n := by sorry
 theorem two_blocks {k x y : Nat} (hy : y ≤ k) : runMult (x :: y :: top (2*k)) = (if x+y ≤ k then 1 else 0) + (if y=k then 1 else 0) := by sorry
+theorem three_a (k z x y : Nat) : Size (fun w => x+y ≤ k ∧ block z w = some (double x y (k-y-x))) ((if x+y+z ≤ k then 1 else 0) + (if x+y=k ∧ z ≤ y then 1 else 0)) := by sorry
 theorem three_blocks {k z x y : Nat} (hy : y ≤ k) (hz : z ≤ k+1) : runMult (z :: x :: y :: top (2*k)) = (if x+y+z ≤ k then 1 else 0) + (if x+y=k ∧ z ≤ y then 1 else 0) + (if y=k then 1 else 0) := by sorry
 end Roots
 namespace Roots
+theorem tail_pos {x : Nat} {p : List Nat} (h : 0 < runMult (x::p)) : 0 < runMult p := by sorry
+theorem clip_cons {x : Nat} {p : List Nat} (h : clip (x::p) = x::p) : x ≤ cap (p.length+1) ∧ clip p = p := by sorry
+theorem pure_first {k : Nat} {p : List Nat} (hl : p.length = 2*k+1) {w : Word} (hw : scan ((k+1) :: p) w = true) : w = bars (k+1) := by sorry
+theorem too_many {p : List Nat} (h : 1 < runMult p) (a : Word) (ha : ∀ w, scan p w = true → w = a) : False := by sorry
+theorem force_tail {k : Nat} {p : List Nat} (hl : p.length = 2*k) (hc : clip p = p) (hp : 0 < runMult p) (hh : holes p = k) : p = top (2*k) := by sorry
+theorem even_form {k : Nat} {p : List Nat} (h : Near (2*k+2) p) : ∃ x y, x ≤ k ∧ y ≤ k ∧ p = x :: y :: top (2*k) := by sorry
+theorem odd_form {k : Nat} {p : List Nat} (h : Near (2*k+3) p) : ∃ z x y, z ≤ k+1 ∧ x ≤ k ∧ y ≤ k ∧ p = z :: x :: y :: top (2*k) := by sorry
 theorem near_even (k : Nat) (f : Nat → Bool) (p : List Nat) : NearTest (2*k+2) f p ↔ f 2 = true ∧ p = 0 :: k :: top (2*k) := by sorry
+theorem odd_build {k x y z m : Nat} (hx : x ≤ k) (hy : y ≤ k) (hz : z ≤ k) (hm : 1 < m) (e : runMult (z :: x :: y :: top (2*k)) = m) {f : Nat → Bool} (h : f m = true) : NearTest (2*k+3) f (z :: x :: y :: top (2*k)) := by sorry
 theorem near_odd (k : Nat) (f : Nat → Bool) (p : List Nat) : NearTest (2*k+3) f p ↔ (f 3 = true ∧ p = 0 :: 0 :: k :: top (2*k)) ∨ ((f 2 = true ∧ ∃ i, i < k ∧ familyA k i = p) ∨ (f 2 = true ∧ ∃ i, i < k ∧ familyB k i = p)) := by sorry
 end Roots
 namespace Roots
+theorem extend_eq {x y : Nat} {u v : RunsPair} (e : extendPair x u = extendPair y v) : x = y ∧ u = v := by sorry
+theorem fits_cons {x y n : Nat} {p q : List Nat} {z : RunsPair} : fits (x :: p) q n (extendPair y z) ↔ min y (cap (p.length + 1)) = x ∧ y - x ≤ n ∧ fits p q (n - (y-x)) z := by sorry
+theorem empty_left (q : List Nat) (hq : clip q = q) (n : Nat) : Size (fits [] q n) (ways (holes q + 1) n) := by sorry
+theorem pair_excess (p q : List Nat) (hp : clip p = p) (hq : clip q = q) (n : Nat) : Size (fits p q n) (ways (holes p + holes q + 1) n) := by sorry
 theorem pair_fibre (p q : List Nat) (hp : clip p = p) (hq : clip q = q) (t : Nat) : Size (fun z : List Nat × List Nat => (clip z.1, clip z.2) = (p, q) ∧ z.1.sum + z.2.sum ≤ t) (shifted (holes p + holes q + 1) (p.sum + q.sum) t) := by sorry
 end Roots
 namespace Roots
 variable {mult : Nat → Map → Nat}
   (sm : ∀ {m : Nat} {g : Map}, Side m g → Size (SR m g) (mult m g))
 include sm
+theorem size_condition (N : Nat) (a : Nat → Nat) (P : Nat → Prop) (B : Nat → Map → Prop) (s : ∀ m, Size (fun u => Side m u ∧ P (mult m u)) (a m)) (path : ∀ g, B N g → Path N g) (spec : ∀ g k, Size (Root N g) k → (B N g ↔ P k)) (prod : ∀ i j, P (i*j) ↔ P i ∧ P j) : Size (B N) (convolution N a) := by sorry
 theorem size_distinct (N : Nat) (a : Nat → Nat) (s : ∀ m, Size (sideDistinct mult m) (a m)) : Size (distinct N) (convolution N a) := by sorry
 theorem size_uniqueRoot (N : Nat) (a : Nat → Nat) (s : ∀ m, Size (sideUnique mult m) (a m)) : Size (uniqueRoot N) (convolution N a) := by sorry
+omit sm in
+theorem size_pair (N i j : Nat) (a : Nat → Nat → Nat) (si : ∀ m, Size (sideExact mult m i) (a m i)) (sj : ∀ m, Size (sideExact mult m j) (a m j)) : Size (pairTarget mult N i j) (crossSum N (fun m => a m i) (fun m => a m j)) := by sorry
 theorem size_exactRoots (N k : Nat) (hk : 0 < k) (a : Nat → Nat → Nat) (s : ∀ m i, 0 < i → Size (sideExact mult m i) (a m i)) : Size (exactRoots N k) (exactCensus N k a) := by sorry
 end Roots
 namespace Roots
+theorem charge_false (w : List Bool) : cost (w ++ [false]) = cost w + 1 := by sorry
+theorem charge_true (w : List Bool) : cost (w ++ [true]) = cost w + 2 := by sorry
+theorem flat_accept {g : Map} (m : Nat) (hg : ∀ i, i ≤ m → g i = 0) (w : List Bool) (hw : cost w = m) : accept g m w = true := by sorry
 theorem mult_zero (m : Nat) : mult m (fun _ => 0) = D m := by sorry
+theorem must_rise {g : Map} (hg : g 0 = 0) {m : Nat} (hp : 0 < g m) : ∃ i : Nat, ∀ w : List Bool, accept g m w = true → w[i]? = some true := by sorry
 theorem erase_rise {w : List Bool} {i : Nat} (h : w[i]? = some true) : cost w = cost (w.eraseIdx i) + 2 ∧ (w.eraseIdx i).insertIdx i true = w := by sorry
 theorem good_size (m : Nat) (g : Map) : Size (fun w => cost w = m - g m ∧ accept g m w = true) (mult m g) := by sorry
 theorem mult_gap {m : Nat} {g : Map} (h : Side m g) (hp : 0 < g m) : mult m g + D (m - g m - 1) ≤ D (m - g m) := by sorry
 theorem ramp_side {c : Nat} (hc : 0 < c) (t : Nat) : Side (c+t) (ramp c t) := by sorry
+theorem rises_append (t : Nat) (w : List Bool) : rises t (w ++ [true]) ↔ rises t w := by sorry
+theorem ramp_accept {g : Map} {c : Nat} (hc : 0 < c) (hz : ∀ i, i ≤ c → g i = 0) (t : Nat) (he : ∀ i, i < t → edge g (c+i) = true) (w : List Bool) (hw : cost w = c) : accept g (c+t) w = true ↔ rises t w := by sorry
+theorem ramp_size (c t : Nat) : Size (fun w => cost w = c ∧ rises t w) (rampCount c t) := by sorry
 theorem mult_ramp {c : Nat} (hc : 0 < c) (t : Nat) : mult (c+t) (ramp c t) = if 2*t ≤ c then D (c-2*t) else if c%2 = 0 then 1 else 0 := by sorry
+theorem gap_ramp (n : Nat) : gapTarget (n+3) = ramp (n+2) 1 := by sorry
 theorem gapTarget_side (n : Nat) : Side (n+3) (gapTarget (n+3)) := by sorry
 theorem sharp_gap (n : Nat) : mult (n+3) (gapTarget (n+3)) = D n := by sorry
 end Roots
@@ -475,10 +548,16 @@ theorem defect_le (p : Path N g) : defect N g ≤ N := by sorry
 theorem rank_extremum (p : Path N g) (s : Size (Root N g) k) : k ≤ D (defect N g) ∧ (k = D (defect N g) ↔ g = proj (g 0) (g N) ∧ (g 0 = 0 ∨ g N = N)) := by sorry
 theorem rank_attained (h : a ≤ N) : Path N (proj a N) ∧ defect N (proj a N) = a ∧ Size (Root N (proj a N)) (D a) := by sorry
 theorem global_extremum (p : Path N g) (s : Size (Root N g) k) : k ≤ D N ∧ (k = D N ↔ N ≤ 1 ∨ g = (fun _ => 0) ∨ g = (fun _ => N)) := by sorry
+theorem reduction (h : Side m u) (hu : u ≠ (fun _ => 0)) : mult m u = 0 ∨ (2 ≤ m-u m ∧ mult m u ≤ D (m-u m-2)) := by sorry
+theorem reduce_pair (hu : Side l u) (hv : Side r v) (ne : u ≠ fun _ => 0) : mult l u * mult r v = 0 ∨ (2 ≤ l-u l + (r-v r) ∧ mult l u * mult r v ≤ D (l-u l + (r-v r)-2)) := by sorry
 theorem nonprojection_bound (p : Path N g) (s : Size (Root N g) k) (ne : g ≠ proj (g 0) (g N)) : k = 0 ∨ (2 ≤ defect N g ∧ k ≤ D (defect N g-2)) := by sorry
 theorem nonprojection_sharp (n : Nat) (h : n+3 ≤ N) : ∃ g, Path N g ∧ defect N g = n+2 ∧ g ≠ proj (g 0) (g N) ∧ Size (Root N g) (D n) := by sorry
 end Roots
 namespace Roots
+theorem layer_of_length {x : List Nat} {a : Nat} (hx : x.length = a) : layer a x.sum (fromRuns x) := by sorry
+theorem assemble_inj {a b t : Nat} {test : Nat → Bool} (z w : List Nat × List Nat) (hz : Raw a b t test z) (hw : Raw a b t test w) (e : assemble a b t z = assemble a b t w) : z = w := by sorry
+theorem assemble_full {a b t : Nat} {test : Nat → Bool} {z : List Nat × List Nat} (hz : Raw a b t test z) : Full a b t test (assemble a b t z) := by sorry
+theorem assemble_onto {a b t : Nat} {test : Nat → Bool} {g : Map} (pg : Full a b t test g) : ∃ z, Raw a b t test z ∧ assemble a b t z = g := by sorry
 theorem full_size {a b t k : Nat} {test : Nat → Bool} (s : Size (Raw a b t test) k) : Size (Full a b t test) k := by sorry
 end Roots
 namespace Roots
@@ -495,17 +574,23 @@ theorem multiple_drop (a b : Nat) (test : Nat → Bool) (h : test 0 = false) (h1
 theorem density (a b K : Nat) : ∃ B, ∀ t, B ≤ t → K * multiCount a b t < positiveCount a b t := by sorry
 end Roots
 namespace Roots
+theorem ways_step (j n : Nat) : ways (j+1) (n+1) = ways (j+1) n + ways j (n+1) := by sorry
 theorem ways_binomial (h n : Nat) : ways (h+1) n = binomial (n+h) h := by sorry
 theorem leading_fibre (a b : Nat) (test : Nat → Bool) (hz : test 0 = false) (ho : test 1 = true) : ((pairs a b test).filter (fun z => deg z == a/2 + b/2)).length = alpha a * alpha b := by sorry
 theorem leading_value (a b : Nat) (test : Nat → Bool) (hz : test 0 = false) (ho : test 1 = true) (t : Nat) (ht : cutoff a + cutoff b ≤ t) : diffs (a/2+b/2) (fun i => (fullCount a b test i : Int)) t = ((alpha a * alpha b : Nat) : Int) := by sorry
 end Roots
 namespace Roots
+theorem guarded {α : Type} {P : α → Prop} {n : Nat} (h : Size P n) (b : Bool) : Size (fun x => b = true ∧ P x) (if b then n else 0) := by sorry
+theorem one_pattern (p : List Nat) : Size (fun q => q=p) 1 := by sorry
 theorem next_size (c : Nat) (f : Nat → Bool) : Size (NearTest c f) (beta c f) := by sorry
+theorem top_one {a : Nat} {p : List Nat} (h : Hottest a p) : runMult p = 1 := by sorry
 theorem big_sides {a b : Nat} {f : Nat → Bool} (h0 : f 0 = false) (h1 : f 1 = false) {z : Pair} (hz : z ∈ pairs a b f) : deg z < a/2+b/2 ∧ 1 < runMult z.1 * runMult z.2 := by sorry
 theorem secondary_fibre {a b : Nat} {f : Nat → Bool} (h0 : f 0 = false) (h1 : f 1 = false) : ((pairs a b f).filter (fun z => deg z == a/2+b/2-1)).length = correction a b f := by sorry
 theorem secondary_value (a b : Nat) (f : Nat → Bool) (h0 : f 0 = false) (h1 : f 1 = false) (t : Nat) (ht : cutoff a + cutoff b ≤ t) : diffs (a/2+b/2-1) (fun i => (fullCount a b f i : Int)) t = ((correction a b f : Nat) : Int) := by sorry
 end Roots
 namespace Roots
+theorem delta_diffs (d : Nat) (f : Nat → Int) : delta (diffs d f) = diffs (d+1) f := by sorry
+theorem delta_mul_arg (d : Nat) (f : Nat → Int) (t : Nat) : diffs (d+1) (fun i => (i : Int) * f i) t = ((t : Int)+d+1)*diffs (d+1) f t + ((d : Int)+1)*diffs d f t := by sorry
 theorem scaled_rate (a b : Nat) (f : Nat → Bool) (h0 : f 0 = false) (h1 : f 1 = false) (hd : 0 < a/2+b/2) (p q : Int) (h : p * ((alpha a * alpha b : Nat) : Int) > q * (((a/2+b/2) * correction a b f : Nat) : Int)) : ∃ B, ∀ t, B ≤ t → p * (positiveCount a b t : Int) > q * ((t : Int) * fullCount a b f t) := by sorry
 theorem trivial_margins (a b : Nat) (f : Nat → Bool) (h0 : f 0 = false) (h1 : f 1 = false) (hd : a/2+b/2 = 0) (t : Nat) : fullCount a b f t = 0 := by sorry
 theorem correction_pos (a b : Nat) (hd : 0 < a/2+b/2) : 0 < correction a b (fun k => decide (1 < k)) := by sorry
@@ -515,17 +600,26 @@ theorem read_cut (g : Map) (m : Nat) (w : Word) : readQ (cut g 0 m) w = accept g
 theorem cost_add (u v : Word) : cost (u ++ v) = cost u + cost v := by sorry
 theorem cost_zeros (n : Nat) : cost (zeros n) = n := by sorry
 theorem remove_prefix (p w z : Word) : readQ (zeros p.length ++ z) (p ++ w) = readQ z (w ++ zeros (ones p)) := by sorry
+theorem short_fails (j t : Nat) (z : Word) : readQ (zeros j ++ true :: z) (zeros t) = false := by sorry
 theorem split_at_rise (j : Nat) (z w : Word) (h : readQ (zeros j ++ true :: z) w = true) : ∃ p q : Word, p.length = j ∧ w = p ++ true :: q := by sorry
 theorem after_rise (p q z : Word) : readQ (zeros p.length ++ true :: z) (p ++ true :: q) = readQ z (q ++ zeros (ones p) ++ [true]) := by sorry
 theorem all_flat (w : Word) : readQ (zeros (cost w)) w = true := by sorry
+theorem last_domino (z : Word) : readQ z [true] = true ↔ ∃ r, z = bars r ++ zeros 2 := by sorry
 theorem flat_domino (z : Word) (q : Nat) : readQ z (zeros q ++ [true]) = true ↔ ∃ r, z = zeros q ++ (bars r ++ zeros 2) := by sorry
 end Roots
 namespace Roots
+theorem erase_mid (p q : Word) : (p ++ true :: q).eraseIdx p.length = p ++ q ∧ (p ++ true :: q)[p.length]? = some true := by sorry
 theorem remainder_size {m n j : Nat} {g : Map} {z : Word} (hc : m-g m = n+2) (he : cut g 0 m = zeros j ++ true :: z) : Size (Remainder n j z) (mult m g) := by sorry
+theorem covers {n j k : Nat} {z : Word} (sz : Size (Remainder n j z) k) : k = D n ↔ ∀ w, cost w = n → Remainder n j z w := by sorry
+theorem word_length (n j : Nat) : (∀ w : Word, cost w = n → j ≤ w.length) ↔ j ≤ (n+1)/2 := by sorry
 theorem covers_iff {n j k : Nat} {z : Word} (sz : Size (Remainder n j z) k) : k = D n ↔ j ≤ (n+1)/2 ∧ ∀ p q : Word, p.length = j → cost (p ++ q) = n → readQ z (q ++ zeros (ones p) ++ [true]) = true := by sorry
 end Roots
 namespace Roots
+theorem zero_count (j : Nat) : ones (zeros j) = 0 := by sorry
+theorem late_fails (l r : Nat) : readQ (zeros (l+2) ++ (bars (r+1) ++ zeros 2)) ((true :: zeros l) ++ [true]) = false := by sorry
+theorem light_word {v : Word} (h : cost v ≤ 1) : v = zeros (cost v) := by sorry
 theorem remainder_sharp {n j k : Nat} {z : Word} (sz : Size (Remainder n j z) k) : k = D n ↔ j ≤ (n+1)/2 ∧ ∃ r, z = zeros (n-j) ++ (bars r ++ zeros 2) ∧ (r = 0 ∨ n-j ≤ 1) := by sorry
+theorem first_one {m : Nat} {g : Map} (h : g 0 = 0) (hm : 0 < g m) : ∃ j z, cut g 0 m = zeros j ++ true :: z := by sorry
 theorem side_gap_eq {m n : Nat} {u : Map} (hu : Side m u) (hp : 0 < u m) (hc : m-u m = n+2) : mult m u = D n ↔ SharpWord n (cut u 0 m) := by sorry
 theorem pair_gap_eq {l r : Nat} {u v : Map} (hu : Side l u) (hv : Side r v) (hp : 0 < u l) : mult l u * mult r v = D (l-u l + (r-v r) - 2) ↔ ∃ n, l-u l = n+2 ∧ SharpWord n (cut u 0 l) ∧ v = (fun _ => 0) ∧ (n = 0 ∨ r = 0) := by sorry
 end Roots
@@ -545,6 +639,8 @@ end Roots
 namespace Roots
 theorem image_max_idempotent {N k : Nat} {g : Map} (p : Path N g) (h : Size (Root N g) k) : k = D (g 0) * D (N - g N) ↔ sq g = g := by sorry
 theorem example_patterns : ((pairs 3 0 (fun k => decide (0 < k))).map (fun z => (z.1,z.2,runMult z.1,deg z,baseSum z))) = [([0,0,0],[],3,0,0),([0,1,0],[],1,1,1),([1,0,0],[],1,0,1),([1,1,0],[],1,1,2)] := by sorry
+theorem one_box (n : Nat) : ways 1 n = 1 := by sorry
+theorem two_boxes (n : Nat) : ways 2 n = n+1 := by sorry
 theorem example_margins (t : Nat) : positiveCount 3 0 t = 2*t+1 ∧ fullCount 3 0 (fun k => decide (k=1)) t = 2*t := by sorry
 theorem example_trace :
     let f : Map := fun i => min (i/2) 2
