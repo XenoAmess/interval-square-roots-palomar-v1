@@ -42,6 +42,8 @@ automation:
         manuscript, computational checks, Lean code, statement extraction
         and verification. The Lean development uses version 4.37.1 with Std.
   notes: Jin Xu is the responsible maintainer.
+review:
+  status: self-assessed
 fidelity:
   divergences: >-
     The chain has N+1 elements. Maps are extended constantly to the right.
